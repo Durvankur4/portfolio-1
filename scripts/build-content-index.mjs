@@ -39,31 +39,70 @@ const optimizeImages = async (images, kind) => {
   }));
 };
 
-const titleFromFilename = file => basename(file, extname(file))
-  .replace(/[-_]+/g, ' ')
-  .replace(/\b\w/g, letter => letter.toUpperCase());
+const readProjectConfigs = async () => {
+  const directory = join(root, 'assets', 'projects');
+  const files = (await readdir(directory, { withFileTypes: true }))
+    .filter(file => file.isFile() && extname(file.name).toLowerCase() === '.json')
+    .map(file => file.name)
+    .sort((left, right) => left.localeCompare(right));
+
+  const projects = [];
+  for (const filename of files) {
+    const displayPath = `assets/projects/${filename}`;
+    let metadata;
+    try {
+      metadata = JSON.parse(await readFile(join(directory, filename), 'utf8'));
+    } catch (error) {
+      throw new Error(`Could not read ${displayPath}: ${error.message}`);
+    }
+    const invalid = message => { throw new Error(`${displayPath}: ${message}`); };
+    if (!metadata || typeof metadata !== 'object' || Array.isArray(metadata)) invalid('use a JSON object for the project.');
+    if (metadata.published !== undefined && typeof metadata.published !== 'boolean') invalid('published must be true or false.');
+    if (metadata.published === false) continue;
+    if (typeof metadata.title !== 'string' || !metadata.title.trim()) invalid('title must be a non-empty string.');
+    for (const key of ['description', 'link', 'linkLabel']) {
+      if (metadata[key] !== undefined && typeof metadata[key] !== 'string') invalid(`${key} must be a string.`);
+    }
+    if (metadata.tags !== undefined && (!Array.isArray(metadata.tags) || metadata.tags.some(tag => typeof tag !== 'string'))) {
+      invalid('tags must be a list of strings.');
+    }
+    if (metadata.order !== undefined && (typeof metadata.order !== 'number' || !Number.isFinite(metadata.order))) {
+      invalid('order must be a number.');
+    }
+    if (metadata.download !== undefined && typeof metadata.download !== 'boolean') invalid('download must be true or false.');
+    if (metadata.link) {
+      let url;
+      try { url = new URL(metadata.link, 'https://portfolio.invalid/'); } catch { invalid('link must be a valid URL or relative path.'); }
+      if (!['http:', 'https:'].includes(url.protocol)) invalid('link must use http or https, or be a relative path.');
+    }
+    projects.push({ filename, key: basename(filename, extname(filename)), metadata });
+  }
+  return projects.sort((left, right) =>
+    (left.metadata.order ?? Infinity) - (right.metadata.order ?? Infinity) || left.filename.localeCompare(right.filename)
+  );
+};
 
 const sourcePhotos = await listImages('assets/photos');
 const sourceProjects = await listImages('assets/projects');
+const projectConfigs = await readProjectConfigs();
 const photos = (await optimizeImages(sourcePhotos, 'photos')).map(photo => ({
   src: photo.output,
   alt: 'Durvankur'
 }));
 const optimizedProjects = await optimizeImages(sourceProjects, 'projects');
-const projects = [];
-for (const project of optimizedProjects) {
-  const metadataPath = join(root, 'assets/projects', `${project.key}.json`);
-  let metadata = {};
-  try { metadata = JSON.parse(await readFile(metadataPath, 'utf8')); } catch {}
-  projects.push({
-    image: project.output,
-    title: metadata.title || titleFromFilename(project.name),
+const projectImages = new Map(optimizedProjects.map(image => [image.key, image.output]));
+const projects = projectConfigs.map(({ key, metadata }) => {
+  const project = {
+    image: projectImages.get(key) || '',
+    title: metadata.title.trim(),
     description: metadata.description || '',
-    tags: Array.isArray(metadata.tags) ? metadata.tags : [],
-    link: metadata.link || '#',
+    tags: metadata.tags || [],
+    link: metadata.link || '',
     download: metadata.download === true
-  });
-}
+  };
+  if (metadata.linkLabel) project.linkLabel = metadata.linkLabel;
+  return project;
+});
 
 const content = { photos, projects };
 await writeFile(

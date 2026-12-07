@@ -1,5 +1,6 @@
 
 {
+  "order": 3,
   "title": "Verity — AI-Powered ESG Evidence Extraction",
   "description": "Turns electricity bills and fuel receipts into structured ESG data with AI extraction, human review, and JSON/CSV exports.",
   "tags": ["Next.js", "TypeScript", "React", "Mistral AI", "Document AI", "ESG"],

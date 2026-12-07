@@ -37,16 +37,22 @@ document.addEventListener('DOMContentLoaded', () => {
     return `<a href="${social.url}"${social.url.startsWith('mailto:') ? '' : ' target="_blank" rel="noreferrer"'}>${displayLabel} ↗</a>`;
   }).join('');
 
+  const escapeHtml = value => String(value).replace(/[&<>"']/g, character => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  })[character]);
   projectGrid.innerHTML = (content.projects || []).map(project => {
-    const href = project.link || '#';
-    const action = project.download ? 'View PDF' : 'GitHub';
-    const tags = (project.tags || []).join(' · ');
+    const href = project.link || '';
+    const action = project.linkLabel || (project.download ? 'View PDF' : /^https?:\/\/(?:www\.)?github\.com(?:\/|$)/i.test(href) ? 'GitHub' : 'View project');
+    const projectLink = href && href !== '#'
+      ? `<a href="${escapeHtml(href)}"${project.download ? ' download' : ' target="_blank" rel="noreferrer"'}>${escapeHtml(action)} ↗</a>`
+      : '';
+    const tags = (project.tags || []).map(escapeHtml).join(' · ');
     return `<article class="project-card">
       <div class="project-card-header">
-        <h3>${project.title}</h3>
-        <a href="${href}"${project.download ? ' download' : ' target="_blank" rel="noreferrer"'}>${action} ↗</a>
+        <h3>${escapeHtml(project.title)}</h3>
+        ${projectLink}
       </div>
-      <p>${project.description || ''}</p>
+      <p>${escapeHtml(project.description || '')}</p>
       <p class="tags">${tags}</p>
     </article>`;
   }).join('');

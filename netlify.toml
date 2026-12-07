@@ -9,6 +9,11 @@
     Cache-Control = "public, max-age=0, must-revalidate"
 
 [[headers]]
+  for = "/assets/Durvankur_Resume.pdf"
+  [headers.values]
+    Cache-Control = "public, max-age=0, must-revalidate"
+
+[[headers]]
   for = "/assets/photos/*"
   [headers.values]
     Cache-Control = "public, max-age=0, must-revalidate"

@@ -1,6 +1,9 @@
 {
+  "published": false,
+  "order": 5,
   "title": "Example project",
   "description": "Replace this sample with a concise description of your project.",
   "tags": ["Python", "Machine Learning"],
-  "link": "https://github.com/your-username/your-project"
+  "link": "https://github.com/your-username/your-project",
+  "linkLabel": "GitHub"
 }

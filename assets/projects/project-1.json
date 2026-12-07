@@ -1,5 +1,6 @@
 
 {
+  "order": 2,
   "title": "VeraPatch — Automated Security Findings Management",
   "description": "Integrates automated security scanning into CI/CD workflows to collect and manage findings.",
   "tags": ["Semgrep", "GitHub Actions", "REST API", "DevSecOps", "Application Security"],
