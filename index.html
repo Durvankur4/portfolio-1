@@ -6,6 +6,15 @@
   <title>Durvankur — AI Engineer & Data Scientist</title>
   <meta name="description" content="Durvankur's portfolio of AI engineering, machine learning, and data science work.">
   <meta name="theme-color" content="#111110">
+  <script>
+    try {
+      if (localStorage.getItem('portfolio-theme') === 'light') {
+        document.documentElement.dataset.theme = 'light';
+      }
+    } catch (_) {
+      // The default dark theme remains available if browser storage is blocked.
+    }
+  </script>
   <link rel="icon" href="assets/favicon.png" type="image/png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -13,6 +22,16 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
+  <div class="site-utilities">
+    <div class="visitor-count" aria-live="polite"><span>Portfolio visits</span><strong data-visitor-count>—</strong></div>
+    <button class="theme-toggle" id="theme-toggle" type="button" role="switch" aria-label="Light mode" aria-checked="false" title="Switch to light mode">
+      <span class="theme-toggle-track" aria-hidden="true">
+        <span class="theme-toggle-thumb"></span>
+        <svg class="theme-toggle-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.9 13.1A8.5 8.5 0 0 1 10.9 3.1a8.5 8.5 0 1 0 10 10Z"/></svg>
+        <svg class="theme-toggle-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg>
+      </span>
+    </button>
+  </div>
   <div class="site-shell">
     <aside class="profile-panel">
       <header>
@@ -50,10 +69,6 @@
         </form>
       </section>
 
-      <div class="visitor-count visitor-count-profile" aria-live="polite">
-        <span>Portfolio visits</span>
-        <strong data-visitor-count>—</strong>
-      </div>
     </aside>
 
     <main>
@@ -91,11 +106,6 @@
         <h2 id="projects-title">Projects</h2>
         <div class="project-grid" id="project-grid"></div>
       </section>
-
-      <div class="visitor-count visitor-count-bottom" aria-live="polite">
-        <span>Portfolio visits</span>
-        <strong data-visitor-count>—</strong>
-      </div>
 
       <footer>
         <span>© 2026 Durvankur Chavan</span>

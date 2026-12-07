@@ -1,4 +1,23 @@
 document.addEventListener('DOMContentLoaded', () => {
+  const themeToggle = document.querySelector('#theme-toggle');
+  const syncTheme = () => {
+    const isLight = document.documentElement.dataset.theme === 'light';
+    themeToggle.setAttribute('aria-checked', String(isLight));
+    themeToggle.title = `Switch to ${isLight ? 'dark' : 'light'} mode`;
+    document.querySelector('meta[name="theme-color"]').content = isLight ? '#f7f5f0' : '#111110';
+  };
+  syncTheme();
+  themeToggle.addEventListener('click', () => {
+    const theme = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light';
+    document.documentElement.dataset.theme = theme;
+    try {
+      localStorage.setItem('portfolio-theme', theme);
+    } catch (_) {
+      // Switching still works for this page when browser storage is blocked.
+    }
+    syncTheme();
+  });
+
   const content = window.PORTFOLIO_CONTENT || { projects: [] };
   const socials = (window.PORTFOLIO_SOCIALS || []).filter(({ url }) => url);
   const profileLinks = document.querySelector('#profile-links');
@@ -52,7 +71,9 @@ document.addEventListener('DOMContentLoaded', () => {
     })
     .catch(() => {
       document.querySelectorAll('[data-visitor-count]').forEach(counter => {
-        counter.textContent = 'Live on Netlify';
+        counter.textContent = '—';
+        counter.setAttribute('aria-label', 'Visit count unavailable');
+        counter.title = 'Visit count unavailable';
       });
     });
 });

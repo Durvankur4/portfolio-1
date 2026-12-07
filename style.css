@@ -5,8 +5,21 @@
   --muted: #8a8a85;
   --line: #2c2c29;
   --chip: #1d1d1b;
+  --accent: #e46f4f;
   --font-sans: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+  color-scheme: dark;
+}
+
+:root[data-theme="light"] {
+  --background: #f7f5f0;
+  --foreground: #211f1b;
+  --body: #4f4b45;
+  --muted: #625e57;
+  --line: #cbc5b9;
+  --chip: #e9e6df;
+  --accent: #a74727;
+  color-scheme: light;
 }
 
 * { box-sizing: border-box; }
@@ -19,6 +32,84 @@ body {
 }
 a { color: inherit; text-decoration: none; }
 button, input, textarea { font: inherit; }
+
+.site-utilities {
+  align-items: center;
+  display: flex;
+  justify-content: space-between;
+  left: 50%;
+  max-width: 1250px;
+  padding: 0 clamp(1.5rem, 5.6vw, 5.5rem);
+  position: absolute;
+  top: 1rem;
+  transform: translateX(-50%);
+  width: 100%;
+  z-index: 5;
+}
+.site-utilities .visitor-count {
+  align-items: center;
+  color: var(--muted);
+  display: flex;
+  font-family: var(--font-mono);
+  font-size: .65rem;
+  gap: .5rem;
+  letter-spacing: .05em;
+  text-transform: uppercase;
+}
+.visitor-count strong { color: var(--foreground); font-size: .75rem; letter-spacing: normal; }
+.site-utilities .theme-toggle {
+  align-items: center;
+  align-self: auto;
+  background: transparent;
+  border: 0;
+  display: flex;
+  height: 44px;
+  justify-content: center;
+  padding: 0;
+  width: 56px;
+}
+.theme-toggle-track {
+  align-items: center;
+  border: 1.5px solid var(--foreground);
+  border-radius: 999px;
+  display: flex;
+  height: 30px;
+  justify-content: space-around;
+  position: relative;
+  width: 56px;
+}
+.theme-toggle-track::after {
+  border-top: 2px solid var(--accent);
+  border-radius: 100% 0 0 0;
+  content: '';
+  height: 6px;
+  left: 2px;
+  position: absolute;
+  top: 0;
+  transform: rotate(-26deg);
+  width: 10px;
+}
+.theme-toggle-track svg { height: 14px; position: relative; width: 14px; z-index: 1; }
+.theme-toggle-thumb {
+  background: var(--foreground);
+  border-radius: 50%;
+  height: 22px;
+  left: 3px;
+  position: absolute;
+  top: 3px;
+  transition: transform .2s ease, background-color .2s ease;
+  width: 22px;
+}
+.theme-toggle-moon { color: var(--background); }
+.theme-toggle-moon path { fill: currentColor; }
+.theme-toggle-sun { color: var(--accent); }
+.theme-toggle-sun circle { stroke: var(--foreground); }
+[data-theme="light"] .theme-toggle-thumb { transform: translateX(26px); }
+[data-theme="light"] .theme-toggle-track::after { left: auto; right: 2px; transform: rotate(26deg); }
+[data-theme="light"] .theme-toggle-moon { color: var(--foreground); }
+[data-theme="light"] .theme-toggle-moon path { fill: none; }
+[data-theme="light"] .theme-toggle-sun circle { stroke: var(--background); }
+a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
 
 .site-shell {
   display: grid;
@@ -81,20 +172,6 @@ h1 {
   padding: 1.5rem;
 }
 .contact-form form { display: flex; flex-direction: column; gap: .75rem; }
-.visitor-count {
-  border-bottom: 1px solid var(--line);
-  border-top: 1px solid var(--line);
-  color: var(--muted);
-  display: flex;
-  font-family: var(--font-mono);
-  font-size: .75rem;
-  justify-content: space-between;
-  letter-spacing: .08em;
-  padding: .875rem 0;
-  text-transform: uppercase;
-}
-.visitor-count strong { color: var(--foreground); font-size: .875rem; letter-spacing: normal; }
-.visitor-count-bottom { display: none; }
 input, textarea {
   background: transparent;
   border: 1px solid var(--line);
@@ -190,13 +267,12 @@ footer {
 }
 
 @media (max-width: 900px) {
-  .site-shell { gap: 3.5rem; grid-template-columns: 1fr; padding: 4rem 1.5rem; }
+  .site-shell { gap: 3.5rem; grid-template-columns: 1fr; padding: 5rem 1.5rem 4rem; }
   .profile-panel { position: static; }
-  .visitor-count-profile { display: none; }
-  .visitor-count-bottom { display: flex; }
 }
 @media (max-width: 620px) {
-  .site-shell { gap: 3rem; padding: 3rem 1.5rem; }
+  .site-utilities { padding: 0 1.5rem; }
+  .site-shell { gap: 3rem; padding: 5rem 1.5rem 3rem; }
   h1 { font-size: 3.5rem; }
   main { gap: 3rem; }
   .project-grid { grid-template-columns: 1fr; }
