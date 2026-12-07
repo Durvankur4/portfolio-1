@@ -39,7 +39,7 @@ button, input, textarea { font: inherit; }
   justify-content: space-between;
   left: 50%;
   max-width: 1250px;
-  padding: 0 clamp(1.5rem, 5.6vw, 5.5rem);
+  padding: 0 clamp(1.5rem, 2vw, 2.5rem) 0 clamp(1.5rem, 5.6vw, 5.5rem);
   position: absolute;
   top: 1rem;
   transform: translateX(-50%);
