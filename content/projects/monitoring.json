@@ -1,0 +1,32 @@
+{
+  "order": 2,
+  "slug": "monitoring",
+  "title": "LLM monitoring",
+  "description": "Across 20 simulations, my monitor caught 96.8% of events with 29.3% fewer probe calls than the baseline.",
+  "emphasis": "29.3% fewer probe calls",
+  "tags": [
+    "Python",
+    "Bayesian inference",
+    "LLM evaluation"
+  ],
+  "link": "https://github.com/Durvankur4/ai-native-engineering/blob/main/Cost-Sensitive%20Behaviour%20Monitoring%20of%20LLM/results/multiseed_20_summary.csv",
+  "linkLabel": "View the results",
+  "source": "https://github.com/Durvankur4/ai-native-engineering/tree/main/Cost-Sensitive%20Behaviour%20Monitoring%20of%20LLM",
+  "category": "Experiment",
+  "caseStudy": {
+    "problem": [
+      "When answers get worse, the model may have changed, the requests may have gotten harder or the API may be having a bad minute. Running an extra check on every answer costs time and money."
+    ],
+    "approach": [
+      "I trained a Bayesian model on 6,000 synthetic cases. It uses answer quality, formatting, safety, response time, API errors and changes in the input to decide when another check is worth the cost.",
+      "The monitor can accept a response, reject it or request up to two extra checks. I set the cost of each check using five development runs."
+    ],
+    "results": [
+      "In 20 separate test runs the monitor averaged 84.9 calls per 120 cases. It detected 96.8% of events with 96.2% precision. Events included quality drops, temporary incidents and changes in the mix of requests."
+    ],
+    "limits": [
+      "I used simulated incidents and hypothetical costs. I’d need real incident logs and human judgments to estimate savings in production."
+    ]
+  },
+  "evidence": "monitoring"
+}

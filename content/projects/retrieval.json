@@ -1,0 +1,32 @@
+{
+  "order": 3,
+  "slug": "retrieval",
+  "title": "LLM retrieval",
+  "description": "We hid a key in a prompt. Mistral found it in all 72 trials inside its attention window and in none of the 62 trials outside it.",
+  "emphasis": "all 72 trials",
+  "tags": [
+    "Transformers",
+    "PyTorch",
+    "NVIDIA T4"
+  ],
+  "link": "https://arxiv.org/abs/2611.37273",
+  "linkLabel": "Read on arXiv",
+  "source": "https://github.com/professionaltarun2004/Block-Level-Comparison-of-7B-models",
+  "category": "Research",
+  "caseStudy": {
+    "problem": [
+      "A long prompt can fit in memory even when a model can’t retrieve a detail near the beginning. We wanted to know how attention design affects what the model can find."
+    ],
+    "approach": [
+      "I co-authored this study with Kapardhi Kannekanti and B Tarun Sandilya. We compared LLaMA 7B, Mistral 7B v0.1 and Qwen2.5-7B on a single 16 GB T4 GPU.",
+      "We hid a key in the prompt and asked the model to repeat it. For Mistral, we moved the key across the edge of its 4,096-token attention window."
+    ],
+    "results": [
+      "When we disabled the window and kept the same weights, Mistral retrieved the key at every position we tested in 8,192-token prompts. At longer lengths, the window helped it retrieve nearby keys."
+    ],
+    "limits": [
+      "The passkey test measures exact recall. Answering a question that requires combining several passages calls for a separate test. We posted the preprint in November 2026."
+    ]
+  },
+  "evidence": "retrieval"
+}

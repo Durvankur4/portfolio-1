@@ -4,7 +4,8 @@ import { join } from 'node:path';
 
 const root = process.cwd();
 const indexScript = join(root, 'scripts', 'build-content-index.mjs');
-const directories = [join(root, 'assets', 'photos'), join(root, 'assets', 'projects')];
+const directories = ['content', 'content/projects', 'assets/projects', 'assets/fonts', 'assets', 'templates', 'cases', 'scripts']
+  .map(directory => join(root, directory));
 let isBuilding = false;
 let buildAgain = false;
 
@@ -19,7 +20,8 @@ const snapshot = async () => {
         return `${filePath}:${details.size}:${details.mtimeMs}`;
       }));
   }));
-  return entries.flat().join('\n');
+  const source = await Promise.all(['index.html', 'style.css', 'script.js'].map(path => stat(path)));
+  return [...entries.flat(), ...source.map(file => file.mtimeMs)].join('\n');
 };
 
 const build = () => {
@@ -47,4 +49,4 @@ setInterval(async () => {
     build();
   }
 }, 1000);
-console.log('Watching assets/photos and assets/projects. Press Ctrl+C to stop.');
+console.log('Watching site files. Press Ctrl+C to stop.');

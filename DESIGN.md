@@ -1,12 +1,9 @@
-# Design direction
+# Portfolio design
 
-The site uses a developer field-notes direction rather than a generic AI-product aesthetic.
+Use a graphite background, warm white text and muted terracotta for primary project links and measured results. Keep the light theme available in the footer. Use IBM Plex Sans in seven fluid roles, with a 65ch measure and tabular numbers. See the license in `assets/fonts/OFL.txt`.
 
-- Dark, graphite-ground palette with one vermilion action colour.
-- Condensed display type, humanist body type, and a mono data layer for navigation, tags, and the visit count.
-- Personal photographs carry the hero. Project imagery is real project material or a simple technical diagram.
-- The photo stack is a functional, user-controlled gallery. It uses arrows, keyboard controls, and touch swipes.
-- Surfaces are flat and defined with borders. There are no glow effects, decorative gradients, glass cards, floating orbs, custom cursors, or scroll-in animations.
-- Project cards gain emphasis from imagery, a fine border, and an underlined link rather than shadows or motion.
+On the desktop homepage, keep the narrower reading column and the profile pinned while About, Projects and Contact scroll in the right column. On mobile, put availability, role, email and résumé first. Keep all five social links under the email. Place the monochrome contribution grid below social links. Share project titles and descriptions, showing category and technology tags on the homepage only. Keep all links in the current tab except the résumé. Use a single column for case studies. Separate homepage sections with 2px rules and individual projects with 1px rules. Use two columns from 768px wide and align the calendar to the profile edges. Keep only the theme button in the bottom row. Smooth section links and wheel steps on all pages and respect reduced motion. Start each article with a Home arrow. Use Problem, Approach, Results and Limits consistently. Check breakpoints with `npm run test:layout`. Keep navigation and project links reachable by keyboard and touch.
 
-Keep new content concise and factual. Use sentence case for navigation and buttons, do not use em dashes, and avoid feature-card grids with generic icons.
+Use short first-person descriptions. Label simulated results, prototypes and research contributions explicitly. Keep case studies readable without client scripts. Follow each technical claim with a source or an explanation of how the experiment worked.
+
+Use spacing and fine rules between projects. Avoid decorative effects, visitor totals and entrance animations.

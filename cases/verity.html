@@ -1,0 +1,15 @@
+<p id="instructions" hidden>Choose the unit that matches the bill to export one record.</p>
+<div class="example">
+    <h3>Nordenergie, January 2026</h3>
+    <p>Electricity consumption <strong>1,284 kWh</strong></p>
+    <p>Total amount due <strong>EUR 312.88</strong></p>
+    <form id="review" hidden>
+      <label>Consumption<input type="number" name="amount" value="1284" required min="0" step="any"></label>
+      <label>Unit<select name="unit" required>
+        <option value="">Choose a unit</option><option>kWh</option><option>MWh</option>
+      </select></label>
+      <button class="button primary" type="submit">Verify and export CSV</button>
+      <p role="status"></p>
+    </form>
+    <small>The sample runs in your browser. Use fictional documents in the live demo.</small>
+  </div>

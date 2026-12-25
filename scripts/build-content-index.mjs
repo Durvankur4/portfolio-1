@@ -1,46 +1,10 @@
-import { readdir, readFile, unlink, writeFile, mkdir } from 'node:fs/promises';
-import { basename, extname, join } from 'node:path';
-import sharp from 'sharp';
+import { readdir, readFile } from 'node:fs/promises';
+import { extname, join } from 'node:path';
+import { renderSite } from './render-site.mjs';
 
 const root = process.cwd();
-const imageExtensions = new Set(['.avif', '.gif', '.jpeg', '.jpg', '.png', '.webp']);
-
-const listImages = async directory => {
-  const files = await readdir(join(root, directory), { withFileTypes: true });
-  return files
-    .filter(file => file.isFile() && imageExtensions.has(extname(file.name).toLowerCase()))
-    .map(file => ({
-      source: `${directory}/${file.name}`,
-      name: file.name,
-      key: basename(file.name, extname(file.name))
-    }))
-    .sort((left, right) => left.name.localeCompare(right.name));
-};
-
-const optimizeImages = async (images, kind) => {
-  const outputDirectory = `assets/optimized/${kind}`;
-  const outputPath = join(root, outputDirectory);
-  await mkdir(outputPath, { recursive: true });
-  const expectedFiles = new Set(images.map(image => `${image.name}.webp`));
-  const existingFiles = await readdir(outputPath, { withFileTypes: true });
-  await Promise.all(existingFiles
-    .filter(file => file.isFile() && !expectedFiles.has(file.name))
-    .map(file => unlink(join(outputPath, file.name))));
-
-  return Promise.all(images.map(async image => {
-    const output = `${outputDirectory}/${image.name}.webp`;
-    const width = kind === 'photos' ? 1200 : 800;
-    await sharp(join(root, image.source), { animated: false })
-      .rotate()
-      .resize({ width, withoutEnlargement: true })
-      .webp({ quality: 80, effort: 4 })
-      .toFile(join(root, output));
-    return { ...image, output };
-  }));
-};
-
 const readProjectConfigs = async () => {
-  const directory = join(root, 'assets', 'projects');
+  const directory = join(root, 'content', 'projects');
   const files = (await readdir(directory, { withFileTypes: true }))
     .filter(file => file.isFile() && extname(file.name).toLowerCase() === '.json')
     .map(file => file.name)
@@ -48,7 +12,7 @@ const readProjectConfigs = async () => {
 
   const projects = [];
   for (const filename of files) {
-    const displayPath = `assets/projects/${filename}`;
+    const displayPath = `content/projects/${filename}`;
     let metadata;
     try {
       metadata = JSON.parse(await readFile(join(directory, filename), 'utf8'));
@@ -60,7 +24,7 @@ const readProjectConfigs = async () => {
     if (metadata.published !== undefined && typeof metadata.published !== 'boolean') invalid('published must be true or false.');
     if (metadata.published === false) continue;
     if (typeof metadata.title !== 'string' || !metadata.title.trim()) invalid('title must be a non-empty string.');
-    for (const key of ['description', 'link', 'linkLabel']) {
+    for (const key of ['description', 'link', 'linkLabel', 'category', 'slug', 'emphasis', 'source']) {
       if (metadata[key] !== undefined && typeof metadata[key] !== 'string') invalid(`${key} must be a string.`);
     }
     if (metadata.tags !== undefined && (!Array.isArray(metadata.tags) || metadata.tags.some(tag => typeof tag !== 'string'))) {
@@ -70,43 +34,30 @@ const readProjectConfigs = async () => {
       invalid('order must be a number.');
     }
     if (metadata.download !== undefined && typeof metadata.download !== 'boolean') invalid('download must be true or false.');
+    if (metadata.emphasis && !metadata.description?.includes(metadata.emphasis)) {
+      invalid('emphasis must be an exact phrase in the description.');
+    }
     if (metadata.link) {
       let url;
       try { url = new URL(metadata.link, 'https://portfolio.invalid/'); } catch { invalid('link must be a valid URL or relative path.'); }
       if (!['http:', 'https:'].includes(url.protocol)) invalid('link must use http or https, or be a relative path.');
     }
-    projects.push({ filename, key: basename(filename, extname(filename)), metadata });
+    if (metadata.evidence && !/^[a-z0-9-]+$/.test(metadata.evidence)) invalid('invalid evidence filename.');
+    if (metadata.slug && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(metadata.slug)) {
+      for (const section of ['problem', 'approach', 'results', 'limits']) {
+        const copy = metadata.caseStudy?.[section];
+        if (!Array.isArray(copy) || !copy.length || copy.some(line => typeof line !== 'string' || !line.trim())) {
+          invalid('caseStudy.' + section + ' needs a list of paragraphs.');
+        }
+      }
+    }
+    projects.push({ filename, metadata });
   }
   return projects.sort((left, right) =>
     (left.metadata.order ?? Infinity) - (right.metadata.order ?? Infinity) || left.filename.localeCompare(right.filename)
   );
 };
 
-const sourcePhotos = await listImages('assets/photos');
-const sourceProjects = await listImages('assets/projects');
 const projectConfigs = await readProjectConfigs();
-const photos = (await optimizeImages(sourcePhotos, 'photos')).map(photo => ({
-  src: photo.output,
-  alt: 'Durvankur'
-}));
-const optimizedProjects = await optimizeImages(sourceProjects, 'projects');
-const projectImages = new Map(optimizedProjects.map(image => [image.key, image.output]));
-const projects = projectConfigs.map(({ key, metadata }) => {
-  const project = {
-    image: projectImages.get(key) || '',
-    title: metadata.title.trim(),
-    description: metadata.description || '',
-    tags: metadata.tags || [],
-    link: metadata.link || '',
-    download: metadata.download === true
-  };
-  if (metadata.linkLabel) project.linkLabel = metadata.linkLabel;
-  return project;
-});
-
-const content = { photos, projects };
-await writeFile(
-  join(root, 'assets/content.js'),
-  '/* Generated by npm run build. Do not edit manually. */\nwindow.PORTFOLIO_CONTENT = ' + JSON.stringify(content, null, 2) + ';\n'
-);
-console.log(`Optimized and indexed ${content.photos.length} photo(s) and ${content.projects.length} project(s).`);
+const projects = projectConfigs.map(({ metadata }) => ({ ...metadata, title: metadata.title.trim() }));
+await renderSite(projects);

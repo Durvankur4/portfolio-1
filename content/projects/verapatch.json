@@ -1,0 +1,29 @@
+{
+  "order": 4,
+  "slug": "verapatch",
+  "title": "VeraPatch",
+  "description": "I built a dashboard prototype where reviewers can inspect an AI-generated code change and see which tests passed or failed.",
+  "tags": [
+    "React",
+    "TypeScript",
+    "Code review"
+  ],
+  "link": "/assets/projects/verapatch.webp",
+  "linkLabel": "View full dashboard",
+  "category": "Prototype",
+  "caseStudy": {
+    "problem": [
+      "When an AI tool proposes a fix, the reviewer needs to see the original finding, the code change and the checks that ran before approving it."
+    ],
+    "approach": [
+      "I designed a review flow for Semgrep and Trivy findings and built the interface in React and TypeScript. It connects each finding to a proposed change, its test results and a pull request."
+    ],
+    "results": [
+      "The prototype shows the proposed change and the outcome of each check on one screen. Reviewers can see what failed before opening the pull request."
+    ],
+    "limits": [
+      "The prototype uses sample data. Connecting the scanners and running tests in isolation are the next steps."
+    ]
+  },
+  "evidence": "verapatch"
+}

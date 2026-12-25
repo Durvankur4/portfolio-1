@@ -1,0 +1,28 @@
+{
+  "published": false,
+  "order": 5,
+  "title": "Example project",
+  "description": "Replace this sample with a concise description of your project.",
+  "tags": [
+    "Python",
+    "Machine Learning"
+  ],
+  "link": "https://github.com/your-username/your-project",
+  "linkLabel": "GitHub",
+  "slug": "example",
+  "category": "Application",
+  "caseStudy": {
+    "problem": [
+      "Replace this paragraph."
+    ],
+    "approach": [
+      "Replace this paragraph."
+    ],
+    "results": [
+      "Replace this paragraph."
+    ],
+    "limits": [
+      "Replace this paragraph."
+    ]
+  }
+}

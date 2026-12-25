@@ -2,5 +2,17 @@
 # Riptide artifacts (cloud-synced)
 .humanlayer/tasks/
 
-# Riptide artifacts (cloud-synced)
-.humanlayer/tasks/
+# Local credentials and Netlify cache
+.env
+.env.*
+!.env.example
+/.netlify/
+
+# Local site build
+/dist/
+
+# Local dependencies
+/node_modules/
+
+# Built project titles for the server functions
+/netlify/generated/

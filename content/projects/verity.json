@@ -1,0 +1,31 @@
+{
+  "order": 1,
+  "slug": "verity",
+  "title": "Verity",
+  "description": "Verity reads bills and receipts. Sustainability teams can check each figure against the original document before they export it.",
+  "tags": [
+    "Mistral Vision",
+    "Next.js",
+    "TypeScript"
+  ],
+  "link": "https://esg-software-for-sustainablility-re.vercel.app/evidence/extract",
+  "linkLabel": "Try Verity",
+  "source": "https://github.com/Durvankur4/esg-software-for-sustainablility-reporting",
+  "category": "Application",
+  "caseStudy": {
+    "problem": [
+      "A model can read every number on an electricity bill and still pick the wrong total. A sustainability report needs the energy used, its unit and the billing period. The amount due belongs in a different field."
+    ],
+    "approach": [
+      "I built a Next.js API that sends the document image to Mistral Vision. I specify which fields to extract and ask for the source text behind each value.",
+      "The review screen flags uncertain values and leaves missing ones blank. Reviewers can correct them before Verity exports the record as CSV or JSON."
+    ],
+    "results": [
+      "Verity exports one record per bill. This example uses a fictional electricity bill from the demo."
+    ],
+    "limits": [
+      "I still need to test accuracy on unseen bills. I’d track errors by field, reviewer corrections, processing time and cost per document."
+    ]
+  },
+  "evidence": "verity"
+}

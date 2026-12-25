@@ -1,0 +1,25 @@
+{
+  "name": "Durvankur Chavan",
+  "location": "Pune, India",
+  "timezone": "UTC+5:30",
+  "role": "AI Engineer",
+  "availability": "Open to full-time roles",
+  "lead": "I train machine learning models and build the APIs and interfaces around them.",
+  "about": [
+    "I work in Python and TypeScript. I co-authored a study of three language models and built a website for a commercial flooring company.",
+    "I’m looking for an AI or ML engineering role, ideally at a startup."
+  ],
+  "degree": "Computer Engineering",
+  "school": "JSPM's BSIOTR",
+  "graduation": "2027-05",
+  "contact": "Send me the job description or a few lines about what your team is building.",
+  "email": "durvankurchavan9@gmail.com",
+  "socials": {
+    "GitHub": "https://github.com/Durvankur4",
+    "LinkedIn": "https://www.linkedin.com/in/durvankurc/",
+    "YouTube": "https://www.youtube.com/@durvankur",
+    "Substack": "https://substack.com/@durvv",
+    "X": "https://x.com/do_or_die_tryin"
+  },
+  "showActivity": true
+}

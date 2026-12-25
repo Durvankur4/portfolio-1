@@ -1,103 +1,61 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Durvankur — AI Engineer & Data Scientist</title>
-  <meta name="description" content="Durvankur's portfolio of AI engineering, machine learning, and data science work.">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{title}}</title>
+  <meta name="description" content="{{description}}">
   <meta name="theme-color" content="#111110">
+  <meta property="og:title" content="{{title}}">
+  <meta property="og:description" content="{{description}}">
+  <meta property="og:type" content="website">
+  <link rel="canonical" href="https://durvv.com{{path}}">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
   <script>
     try {
       if (localStorage.getItem('portfolio-theme') === 'light') {
         document.documentElement.dataset.theme = 'light';
+        document.querySelector('meta[name="theme-color"]').content = '#f7f5f0';
       }
-    } catch (_) {
-      // The default dark theme remains available if browser storage is blocked.
-    }
+    } catch {}
   </script>
-  <link rel="icon" href="assets/favicon.png" type="image/png">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css">
+  <link rel="preload" href="/assets/fonts/plex-sans.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/style.css">
+  <script src="/script.js" defer></script>
 </head>
-<body>
-  <div class="site-utilities">
-    <button class="theme-toggle" id="theme-toggle" type="button" role="switch" aria-label="Light mode" aria-checked="false" title="Switch to light mode">
-      <span class="theme-toggle-track" aria-hidden="true">
-        <span class="theme-toggle-thumb"></span>
-        <svg class="theme-toggle-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.9 13.1A8.5 8.5 0 0 1 10.9 3.1a8.5 8.5 0 1 0 10 10Z"/></svg>
-        <svg class="theme-toggle-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg>
-      </span>
-    </button>
-  </div>
-  <div class="site-shell">
-    <aside class="profile-panel">
-      <div class="profile-card">
-      <header>
-        <div class="visitor-count" aria-live="polite"><span>Portfolio visits</span><strong data-visitor-count>—</strong></div>
-        <h1>Durvankur<br>Chavan</h1>
-        <p class="role">AI Native Engineer</p>
-        <p class="location">INDIA, Pune · B.S. Computer Science · May 2027</p>
-      </header>
-
-      <div class="profile-links" id="profile-links" aria-label="Profile links"></div>
-
-      <a class="resume-download" href="assets/Durvankur_Resume.pdf" target="_blank" rel="noopener noreferrer">Download Resume</a>
-
-      <section aria-labelledby="competencies-title">
-        <p class="eyebrow" id="competencies-title">Core competencies</p>
-        <div class="competencies">
-          <span>Python</span>
-          <span>TypeScript</span>
-          <span>Machine learning</span>
-          <span>LLMs</span>
-          <span>React</span>
-          <span>Next.js</span>
-          <span>Data science</span>
-          <span>DevSecOps</span>
-        </div>
-      </section>
+<body class="{{pageClass}}">
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="shell header-row">
+      <div class="identity">
+        <a href="/" class="name">{{name}}</a>
+        <span class="place">{{location}}<span class="timezone"> ({{timezone}})</span></span>
       </div>
-    </aside>
-
-    <main>
-      <section class="content-section" aria-labelledby="experience-title">
-        <h2 id="experience-title">Experience &amp; education</h2>
-        <div class="experience-list">
-          <article>
-            <div class="experience-heading">
-              <h3>Co-author, arXiv preprint</h3>
-              <time>Nov 2026</time>
-            </div>
-            <p class="experience-place">Research &amp; publications <span>· arXiv:2611.37273</span></p>
-            <p>Co-authored an empirical study comparing attention design, memory, tokenization, and long-context retrieval across LLaMA 7B, Mistral 7B, and Qwen2.5-7B.</p>
-          </article>
-          <article>
-            <div class="experience-heading">
-              <h3>Computer Engineering</h3>
-              <time>Expected May 2027</time>
-            </div>
-            <p class="experience-place">JSPM’s Bhivarabai Sawant Institute of Technology &amp; Research <span>· Pune, India</span></p>
-            <p>Savitribai Phule Pune University (SPPU)</p>
-          </article>
+      <nav class="sections" aria-label="Main">
+        <a href="/#about">About</a>
+        <a href="/#projects"{{projectCurrent}}>Projects</a>
+        <a href="#contact">Contact</a>
+      </nav>
+    </div>
+  </header>
+  <div class="shell layout">
+    {{profile}}
+    <div class="column">
+      <main id="main">
+        {{main}}
+      </main>
+      <footer id="contact" aria-labelledby="contact-heading">
+        <div class="contact">
+          <h2 class="eyebrow" id="contact-heading">Contact</h2>
+          <p>{{contact}}</p>
+          <a class="contact-email" href="{{mailto}}" data-event="email">{{email}}</a>
+          {{articleSocials}}
         </div>
-      </section>
-
-      <section class="content-section" aria-labelledby="projects-title">
-        <h2 id="projects-title">Projects</h2>
-        <div class="project-grid" id="project-grid"></div>
-      </section>
-
-      <footer>
-        <span>© 2026 Durvankur Chavan</span>
-        <a href="mailto:durvankurchavan9@gmail.com">durvankurchavan9@gmail.com</a>
+        <div class="colophon">
+          <button class="theme" type="button" hidden>Light mode</button>
+        </div>
       </footer>
-    </main>
+    </div>
   </div>
-
-  <script src="assets/content.js"></script>
-  <script src="assets/socials.js"></script>
-  <script src="script.js"></script>
 </body>
 </html>

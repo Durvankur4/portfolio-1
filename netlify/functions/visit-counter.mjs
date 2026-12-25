@@ -1,9 +1,10 @@
 import { getStore } from '@netlify/blobs';
+import catalog from '../generated/projects.json' with { type: 'json' };
+import { collect, saveHit } from '../lib/metrics.mjs';
 
-export default async () => {
-  const store = getStore({ name: 'portfolio-metrics', consistency: 'strong' });
-  const current = Number(await store.get('visits', { type: 'text', consistency: 'strong' })) || 0;
-  const count = current + 1;
-  await store.set('visits', String(count));
-  return Response.json({ count }, { headers: { 'Cache-Control': 'no-store' } });
+export default async request => {
+  const origin = request.headers.get('origin');
+  if (!['https://durvv.com', 'https://www.durvv.com'].includes(origin)) return new Response(null, { status: 403 });
+  return collect(request, catalog, origin, (hit, date) =>
+    saveHit(getStore({ name: 'portfolio-metrics', consistency: 'strong' }), hit, date));
 };

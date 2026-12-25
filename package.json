@@ -4,10 +4,17 @@
   "scripts": {
     "build": "node scripts/build-content-index.mjs",
     "watch": "node scripts/watch-content-index.mjs",
-    "test:projects": "node scripts/test-projects.mjs"
+    "preview": "npm run build && node scripts/preview.mjs",
+    "test:projects": "node scripts/test-projects.mjs",
+    "test:layout": "node scripts/test-layout.mjs",
+    "activity": "node scripts/update-activity.mjs",
+    "test:stats": "npm run build && node scripts/test-stats.mjs"
   },
   "dependencies": {
     "@netlify/blobs": "^11.1.1",
     "sharp": "^0.34.5"
+  },
+  "devDependencies": {
+    "playwright": "1.64.0"
   }
 }

@@ -1,10 +1,13 @@
 [build]
   command = "npm run build"
-  publish = "."
+  publish = "dist"
   functions = "netlify/functions"
 
+[[plugins]]
+  package = "./netlify/check-stats"
+
 [[headers]]
-  for = "/assets/content.js"
+  for = "/script.js"
   [headers.values]
     Cache-Control = "public, max-age=0, must-revalidate"
 
@@ -14,7 +17,7 @@
     Cache-Control = "public, max-age=0, must-revalidate"
 
 [[headers]]
-  for = "/assets/photos/*"
+  for = "/style.css"
   [headers.values]
     Cache-Control = "public, max-age=0, must-revalidate"
 
