@@ -22,13 +22,9 @@ document.addEventListener('DOMContentLoaded', () => {
   const socials = (window.PORTFOLIO_SOCIALS || []).filter(({ url }) => url);
   const profileLinks = document.querySelector('#profile-links');
   const projectGrid = document.querySelector('#project-grid');
-  const email = socials.find(({ url }) => url.startsWith('mailto:'))?.url.replace('mailto:', '') || 'durvankurchavan9@gmail.com';
 
-  const profileLinkOrder = ['GitHub', 'LinkedIn', 'Resume', 'YouTube', 'Substack', 'X'];
-  const profileLinksByLabel = new Map([
-    ...socials.map(social => [social.label, social]),
-    ['Resume', { label: 'Resume', url: 'assets/Durvankur_Resume.pdf' }]
-  ]);
+  const profileLinkOrder = ['Email me', 'GitHub', 'LinkedIn', 'YouTube', 'Substack', 'X'];
+  const profileLinksByLabel = new Map(socials.map(social => [social.label, social]));
 
   profileLinks.innerHTML = profileLinkOrder.map(label => {
     const social = profileLinksByLabel.get(label);
@@ -56,17 +52,6 @@ document.addEventListener('DOMContentLoaded', () => {
       <p class="tags">${tags}</p>
     </article>`;
   }).join('');
-
-  document.querySelector('#message-form').addEventListener('submit', event => {
-    event.preventDefault();
-    const form = new FormData(event.currentTarget);
-    const name = form.get('name').trim();
-    const organization = form.get('organization').trim();
-    const message = form.get('message').trim();
-    const subject = encodeURIComponent(`Portfolio enquiry${name ? ` from ${name}` : ''}`);
-    const body = encodeURIComponent([organization && `Organization: ${organization}`, message].filter(Boolean).join('\n\n'));
-    window.location.href = `mailto:${email}?subject=${subject}&body=${body}`;
-  });
 
   fetch('/.netlify/functions/visit-counter', { method: 'POST' })
     .then(response => response.ok ? response.json() : Promise.reject())

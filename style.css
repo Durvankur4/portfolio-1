@@ -5,6 +5,8 @@
   --muted: #8a8a85;
   --line: #2c2c29;
   --chip: #1d1d1b;
+  --profile-background: #191918;
+  --profile-texture: rgba(255, 255, 255, .025);
   --accent: #e46f4f;
   --font-sans: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, monospace;
@@ -18,6 +20,8 @@
   --muted: #625e57;
   --line: #cbc5b9;
   --chip: #e9e6df;
+  --profile-background: #eeece6;
+  --profile-texture: rgba(0, 0, 0, .025);
   --accent: #a74727;
   color-scheme: light;
 }
@@ -114,15 +118,29 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outlin
 .profile-panel {
   align-self: start;
   display: flex;
+  height: 100vh;
+  left: calc(max(0px, (100% - 1250px) / 2) + 2rem);
+  overflow-y: auto;
+  position: fixed;
+  top: 0;
+  width: calc((min(100vw, 1250px) - 9rem) / 2.9);
+}
+.profile-card {
+  background-color: var(--profile-background);
+  background-image: repeating-linear-gradient(135deg, var(--profile-texture) 0, var(--profile-texture) 1px, transparent 1px, transparent 5px);
+  border: 1px solid var(--line);
+  border-radius: .75rem;
+  display: flex;
   flex-direction: column;
   gap: 2.5rem;
-  position: sticky;
-  top: 6rem;
+  margin: auto 0;
+  padding: 1.5rem;
+  width: 100%;
 }
 
 h1, h2, h3, p { margin: 0; }
 h1 {
-  font-size: clamp(3.6rem, 6.1vw, 4.5rem);
+  font-size: clamp(2.25rem, 4vw, 4rem);
   font-weight: 600;
   letter-spacing: -.055em;
   line-height: .95;
@@ -140,6 +158,17 @@ h1 {
   transition: background-color .2s, border-color .2s;
 }
 .profile-links a:hover { background: var(--chip); border-color: var(--muted); }
+.resume-download {
+  background: #ededeb;
+  border-radius: .5rem;
+  color: #111110;
+  font-size: .9375rem;
+  font-weight: 600;
+  padding: .75rem 1rem;
+  text-align: center;
+  transition: opacity .2s;
+}
+.resume-download:hover { opacity: .85; }
 
 .eyebrow {
   color: var(--muted);
@@ -157,23 +186,6 @@ h1 {
   padding: .375rem .75rem;
 }
 
-.contact-form {
-  border: 1px solid var(--line);
-  border-radius: .75rem;
-  padding: 1.5rem;
-}
-.contact-form form { display: flex; flex-direction: column; gap: .75rem; }
-input, textarea {
-  background: transparent;
-  border: 1px solid var(--line);
-  border-radius: .5rem;
-  color: var(--foreground);
-  font-size: .875rem;
-  padding: .5rem .75rem;
-  resize: vertical;
-}
-input::placeholder, textarea::placeholder { color: var(--muted); }
-input:focus, textarea:focus { border-color: var(--muted); outline: none; }
 button {
   align-self: start;
   background: var(--foreground);
@@ -187,11 +199,11 @@ button {
 }
 button:hover { opacity: .85; }
 
-main { display: flex; flex-direction: column; gap: 5rem; min-width: 0; }
+main { display: flex; flex-direction: column; gap: 5rem; grid-column: 2; min-width: 0; }
 .content-section h2 { font-size: 1.5rem; font-weight: 600; margin-bottom: 2rem; }
-.experience-list { border-bottom: 1px solid var(--line); }
 .experience-list article { border-top: 1px solid var(--line); padding: 2rem 0; }
 .experience-list article:first-child { padding-top: 0; border-top: 0; }
+.experience-list article:last-child { padding-bottom: 0; }
 .experience-heading {
   align-items: baseline;
   display: flex;
@@ -259,12 +271,27 @@ footer {
 
 @media (max-width: 900px) {
   .site-shell { gap: 3.5rem; grid-template-columns: 1fr; padding: 5rem 1.5rem 4rem; }
-  .profile-panel { position: static; }
+  .profile-panel { height: auto; overflow: visible; position: static; width: auto; }
+  main { grid-column: auto; }
+  .site-utilities { pointer-events: none; position: fixed; z-index: 7; }
+  .site-utilities .theme-toggle { pointer-events: auto; }
+  .visitor-count {
+    background: var(--background);
+    border-bottom: 1px solid var(--line);
+    height: 4rem;
+    left: 0;
+    margin: 0;
+    padding: 0 1.5rem;
+    position: fixed;
+    top: 0;
+    width: 100%;
+    z-index: 6;
+  }
 }
 @media (max-width: 620px) {
   .site-utilities { padding: 0 1.5rem; }
   .site-shell { gap: 3rem; padding: 5rem 1.5rem 3rem; }
-  h1 { font-size: 3.5rem; }
+  h1 { font-size: clamp(2.25rem, 10vw, 3.5rem); }
   main { gap: 3rem; }
   .project-grid { grid-template-columns: 1fr; }
   .experience-heading { align-items: flex-start; flex-direction: column; gap: .35rem; }
