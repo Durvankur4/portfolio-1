@@ -5,10 +5,24 @@ import { renderSite } from './render-site.mjs';
 const root = process.cwd();
 const readProjectConfigs = async () => {
   const directory = join(root, 'content', 'projects');
+  const orderPath = 'content/project-order.json';
+  let order;
+  try {
+    order = JSON.parse(await readFile(join(root, orderPath), 'utf8'));
+  } catch (error) {
+    throw new Error(`Could not read ${orderPath}: ${error.message}`);
+  }
+  if (!Array.isArray(order) || order.some(name => typeof name !== 'string' || !/^[^/]+\.json$/i.test(name)) ||
+      new Set(order).size !== order.length) {
+    throw new Error(orderPath + ': list each project filename once, including .json.');
+  }
+  // The list controls position only. New files appear automatically after listed ones.
+  const positions = new Map(order.map((name, index) => [name, index]));
+  const rank = name => positions.get(name) ?? order.length;
   const files = (await readdir(directory, { withFileTypes: true }))
     .filter(file => file.isFile() && extname(file.name).toLowerCase() === '.json')
     .map(file => file.name)
-    .sort((left, right) => left.localeCompare(right));
+    .sort((left, right) => rank(left) - rank(right) || left.localeCompare(right));
 
   const projects = [];
   for (const filename of files) {
@@ -30,9 +44,9 @@ const readProjectConfigs = async () => {
     if (metadata.tags !== undefined && (!Array.isArray(metadata.tags) || metadata.tags.some(tag => typeof tag !== 'string'))) {
       invalid('tags must be a list of strings.');
     }
-    if (metadata.order !== undefined && (typeof metadata.order !== 'number' || !Number.isFinite(metadata.order))) {
-      invalid('order must be a number.');
-    }
+    // Copying the template to a new file creates its own URL and stats identity.
+    const basename = filename.slice(0, -5);
+    if (metadata.caseStudy && !metadata.slug) metadata.slug = basename;
     if (metadata.download !== undefined && typeof metadata.download !== 'boolean') invalid('download must be true or false.');
     if (metadata.emphasis && !metadata.description?.includes(metadata.emphasis)) {
       invalid('emphasis must be an exact phrase in the description.');
@@ -51,13 +65,13 @@ const readProjectConfigs = async () => {
         }
       }
     }
-    projects.push({ filename, metadata });
+    projects.push({
+      ...metadata,
+      title: metadata.title.trim(),
+      projectId: metadata.slug || (metadata.link && metadata.link !== '#' ? 'link:' + basename : null)
+    });
   }
-  return projects.sort((left, right) =>
-    (left.metadata.order ?? Infinity) - (right.metadata.order ?? Infinity) || left.filename.localeCompare(right.filename)
-  );
+  return projects;
 };
 
-const projectConfigs = await readProjectConfigs();
-const projects = projectConfigs.map(({ metadata }) => ({ ...metadata, title: metadata.title.trim() }));
-await renderSite(projects);
+await renderSite(await readProjectConfigs());

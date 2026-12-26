@@ -12,7 +12,7 @@ With the preview running, use `npm run test:layout` for Chromium checks. Install
 
 ## Content
 
-See [the editing guide](content/README.md). Edit your homepage in `content/profile.json` and the project cards and articles in `content/projects/`. Run `npm run activity` to refresh the offline calendar.
+See [the editing guide](content/README.md). Edit your homepage in `content/profile.json`. Copy [the project template](content/projects/example.json) to add a project. Reorder filenames in [project-order.json](content/project-order.json). New projects appear last automatically. Run `npm run activity` to refresh the offline calendar.
 
 ## Private portfolio stats
 

@@ -20,7 +20,7 @@ function external(url, label, options = {}) {
   const parsed = new URL(url, 'https://durvv.com/');
   if (!['http:', 'https:'].includes(parsed.protocol)) throw new Error('Unsupported link: ' + url);
   const download = options.download ? ' download' : '';
-  const metric = options.demo ? ' data-event="demo"' : '';
+  const metric = options.projectId ? ' data-event="project-link" data-project="' + escape(options.projectId) + '"' : '';
   return '<a href="' + escape(url) + '"' + download + metric + '>' + escape(label) + '</a>';
 }
 
@@ -32,7 +32,7 @@ const projectLink = p => {
   if (!p.link || p.link === '#') return '';
   const label = p.linkLabel || (p.download ? 'Download PDF' : /github\.com\//.test(p.link) ? 'GitHub' : 'View project');
   const href = p.link.startsWith('assets/') ? '/' + p.link : p.link;
-  return external(href, label, { download: p.download, demo: p.slug === 'verity' });
+  return external(href, label, { download: p.download, projectId: p.projectId });
 };
 
 function summary(project) {
@@ -150,7 +150,7 @@ export async function renderSite(projects) {
   }
   // The functions accept only published project slugs. Keep the catalog out of dist.
   await mkdir('netlify/generated', { recursive: true });
-  const catalog = Object.fromEntries(projects.filter(p => p.slug).map(p => [p.slug, p.title]));
+  const catalog = Object.fromEntries(projects.filter(p => p.projectId).map(p => [p.projectId, p.title]));
   await writeFile('netlify/generated/projects.json', JSON.stringify(catalog));
   console.log('Rendered ' + pages.size + ' static pages in dist.');
 }

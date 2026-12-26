@@ -80,10 +80,12 @@ function measureProfile() {
 try {
   await page.goto('/');
   const pages = ['/', ...await page.locator('.project-link').evaluateAll(links => links.map(link => link.pathname))];
-  assert.equal(pages.length, 5);
+  const projectCount = await page.locator('.project').count();
+  const catalog = JSON.parse(await readFile('netlify/generated/projects.json', 'utf8'));
+  assert.equal(pages.length - 1, Object.keys(catalog).filter(id => !id.startsWith('link:')).length);
   assert(await page.locator('.calendar [data-level]').count() >= 365);
-  assert.equal(await page.locator('.project .tools').count(), 4);
-  assert.equal(await page.locator('.project .category').count(), 4);
+  assert.equal(await page.locator('.project .tools').count(), projectCount);
+  assert.equal(await page.locator('.project .category').count(), projectCount);
   for (const path of pages) {
     await page.goto(path);
     await page.evaluate(() => document.fonts.ready);
@@ -173,20 +175,24 @@ try {
     await page.waitForFunction(y => Math.abs(scrollY - y) <= 1, startY);
     assert.equal(await page.evaluate(() => scrollY), startY);
   }
-  await page.goto('/projects/verity/');
-  await page.getByRole('link', { name: 'Back to home' }).click();
-  await page.waitForURL(baseURL + '/');
-  await page.goto('/projects/verity/');
-  const submit = page.locator('#review button');
-  await submit.click();
-  assert.equal(await page.locator('select:invalid').count(), 1);
-  await page.locator('select').selectOption('MWh');
-  await submit.click();
-  assert.match(await page.locator('#review [role=status]').innerText(), /Check/);
-  await page.locator('select').selectOption('kWh');
-  const download = page.waitForEvent('download');
-  await submit.click();
-  assert.match(await readFile(await (await download).path(), 'utf8'), /Nordenergie,2026-01,1284,kWh,312.88,EUR/);
+  if (pages.length > 1) {
+    await page.goto(pages[1]);
+    await page.getByRole('link', { name: 'Back to home' }).click();
+    await page.waitForURL(baseURL + '/');
+  }
+  if (pages.includes('/projects/verity/')) {
+    await page.goto('/projects/verity/');
+    const submit = page.locator('#review button');
+    await submit.click();
+    assert.equal(await page.locator('select:invalid').count(), 1);
+    await page.locator('select').selectOption('MWh');
+    await submit.click();
+    assert.match(await page.locator('#review [role=status]').innerText(), /Check/);
+    await page.locator('select').selectOption('kWh');
+    const download = page.waitForEvent('download');
+    await submit.click();
+    assert.match(await readFile(await (await download).path(), 'utf8'), /Nordenergie,2026-01,1284,kWh,312.88,EUR/);
+  }
 
   // A later response must replace the initial snapshot without changing the layout.
   const live = await context.newPage();
@@ -204,12 +210,14 @@ try {
 
   const noJS = await browser.newPage({ javaScriptEnabled: false });
   await noJS.goto(baseURL);
-  assert.equal(await noJS.locator('.project').count(), 4);
+  assert.equal(await noJS.locator('.project').count(), projectCount);
   assert.equal(await noJS.locator('.copy').isVisible(), false);
-  await noJS.locator('#verity .project-link').click();
-  await noJS.waitForURL(baseURL + '/projects/verity/');
-  assert.equal(await noJS.locator('.study h1').innerText(), 'Verity');
-  assert.equal(await noJS.locator('#review').isVisible(), false);
+  if (pages.length > 1) {
+    await noJS.locator('.project-link').first().click();
+    await noJS.waitForURL(baseURL + pages[1]);
+    assert.equal(await noJS.locator('.study h1').innerText(), catalog[pages[1].split('/')[2]]);
+    assert.equal(await noJS.locator('#review').isVisible(), false);
+  }
   assert.deepEqual(errors, []);
   console.log('Passed navigation, copy and fallback, résumé, theme, details, CSV validation and export, live calendar refresh, fallback and static access.');
 } finally {

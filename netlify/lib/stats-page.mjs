@@ -12,7 +12,7 @@ a{color:#efaa92;text-underline-offset:4px}
 small,.meta,.axis,header span,.notice,p{font-size:14px;color:#bab9b4}
 h1,h2,p,dl,dd,figure{margin:0}
 h1{font-size:clamp(32px,4vw,46px);line-height:1.15;letter-spacing:-.025em;margin-bottom:8px}
-h2,figcaption{font-size:21px;font-weight:600;letter-spacing:-.01em}
+h2,figcaption,.projects thead th:first-child{font-size:21px;font-weight:600;letter-spacing:-.01em}
 .notice{background:#201c19;color:#eec3ae;padding:12px 16px;margin-top:20px;border-radius:6px;flex-wrap:wrap}
 .time{margin:38px 0 28px;flex-wrap:wrap;gap:24px}
 .switch{display:flex;align-items:center;gap:3px;border:1px solid #41413d;padding:3px;border-radius:8px}
@@ -25,7 +25,16 @@ main:has(#r1:checked) #p1,main:has(#r7:checked) #p7,main:has(#r30:checked) #p30{
 .summary{display:grid;grid-template-columns:repeat(4,1fr);border-block:1px solid #464642;padding:24px 0;gap:22px}
 dt{color:#c6c5bf;font-size:15px}
 dd{font-weight:600;font-size:clamp(30px,4vw,44px);line-height:1.2;margin-top:6px}
-.breakdown{display:grid;grid-template-columns:1fr 1fr;gap:6%;margin-block:34px}
+.breakdown{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6%;margin-block:34px}
+.projects{width:100%;border-spacing:0;align-self:start;text-align:left}
+.projects th,.projects td{padding:0}
+.projects thead th{vertical-align:baseline}
+.projects thead th+th{font-weight:500;font-size:14px;color:#c6c5bf}
+.projects tbody th{font-weight:400;overflow-wrap:anywhere}
+.projects th+th,.projects td{text-align:right;padding-left:16px;white-space:nowrap;width:1%}
+.projects td{font-weight:600}
+.projects tbody tr{background:linear-gradient(#de9174,#de9174) left bottom/var(--fill) 2px no-repeat,linear-gradient(#343432,#343432) left bottom/100% 1px no-repeat}
+.projects tbody :is(th,td){padding-block:14px 15px}
 .row{padding:14px 0;border-bottom:1px solid #343432;position:relative}
 .row span{overflow-wrap:anywhere}
 .row:after{content:'';position:absolute;inset:auto auto -1px 0;height:2px;background:#de9174;width:var(--fill)}
@@ -65,6 +74,7 @@ function layout(body, local = false) {
   return `<!doctype html><html lang="en"><head><meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex,nofollow">
+    <link rel="icon" href="/assets/favicon.png" type="image/png">
     <title>Portfolio stats | durvv.com</title><style>${css}</style></head>
     <body><main><header><strong>durvv.com</strong><span>${local ? 'Local preview' : 'Private analytics'}</span></header>
     ${body}</main></body></html>`;
@@ -81,13 +91,28 @@ export function login(failed = false) {
   </form>`);
 }
 
-function breakdown(title, values, labels, empty) {
-  const entries = Object.entries(values).sort((a, b) => b[1] - a[1]);
+function projectBreakdown({ projects, clicks }, catalog) {
+  // Retain historical rows even if a project was unpublished during the period.
+  const ids = Object.keys({ ...projects, ...clicks });
+  if (!ids.length) return '<section><h2>Projects</h2><p class="footnote">No published projects.</p></section>';
+  const views = id => projects[id] || 0;
+  ids.sort((a, b) => views(b) - views(a) || (clicks[b] || 0) - (clicks[a] || 0));
+  const max = Math.max(1, views(ids[0]));
+  const rows = ids.map(id => `<tr style="--fill:${100 * views(id) / max}%">
+    <th scope="row">${escape(Object.hasOwn(catalog, id) ? catalog[id] : id)}</th>
+    <td>${number(views(id))}</td><td>${number(clicks[id] || 0)}</td></tr>`).join('');
+  return `<table class="projects" aria-label="Project activity">
+    <thead><tr><th scope="col">Projects</th><th scope="col">Views</th><th scope="col">Link clicks</th></tr></thead>
+    <tbody>${rows}</tbody></table>`;
+}
+
+function trafficSources(sources) {
+  const entries = Object.entries(sources).sort((a, b) => b[1] - a[1]);
   const max = Math.max(1, entries[0]?.[1] || 0);
   const rows = entries.map(([name, count]) =>
-    `<div class="row" style="--fill:${100 * count / max}%"><span>${escape(labels[name] || name)}</span><b>${number(count)}</b></div>`
+    `<div class="row" style="--fill:${100 * count / max}%"><span>${escape(name)}</span><b>${number(count)}</b></div>`
   ).join('');
-  return `<section><h2>${title}</h2>${rows || '<p class="footnote">' + empty + '</p>'}</section>`;
+  return `<section><h2>Traffic sources</h2>${rows || '<p class="footnote">No recorded visitors in this period.</p>'}</section>`;
 }
 
 function period(days, catalog, end, length) {
@@ -104,14 +129,15 @@ function period(days, catalog, end, length) {
     ${length > 1 ? `<figure><figcaption>Daily page views</figcaption>
       <div class="chart">${chart}</div><div class="axis"><span>${dayLabel(end-length+1)}</span><span>${dayLabel(end)}</span></div></figure>` : ''}
     <div class="breakdown">
-      ${breakdown('Project views', s.projects, catalog, 'No published projects.')}
-      ${breakdown('Traffic sources', s.sources, {}, 'No recorded visitors in this period.')}
+      ${projectBreakdown(s, catalog)}
+      ${trafficSources(s.sources)}
     </div>
     <div class="minor">
       <span>Homepage views <b>${number(s.home)}</b></span>
       <span>Email copies <b>${number(s.copy)}</b></span>
-      <span>Verity demo clicks <b>${number(s.demo)}</b></span>
+      <span>Project link clicks <b>${number(Object.values(s.clicks).reduce((sum, count) => sum + count, 0))}</b></span>
     </div>
+    <p class="footnote">Opening a case study adds a view. Selecting its main link adds a click.</p>
     <p class="footnote">Unique visitors estimate distinct browsers. Sources show each browser’s first visit in this period. Direct includes unknown referrers. Email clicks count requests to open a mail app.</p>
   </section>`;
 }

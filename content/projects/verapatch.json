@@ -1,5 +1,4 @@
 {
-  "order": 4,
   "slug": "verapatch",
   "title": "VeraPatch",
   "description": "I built a dashboard prototype where reviewers can inspect an AI-generated code change and see which tests passed or failed.",

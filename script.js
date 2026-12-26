@@ -140,9 +140,10 @@ function recordView() {
 if (document.prerendering) document.addEventListener('prerenderingchange', recordView, { once: true });
 else recordView();
 document.querySelectorAll('[data-event]').forEach(link => {
-  link.addEventListener('click', () => count(link.dataset.event));
+  const track = () => count(link.dataset.event, { project: link.dataset.project });
+  link.addEventListener('click', track);
   link.addEventListener('auxclick', event => {
-    if (event.button === 1) count(link.dataset.event);
+    if (event.button === 1) track();
   });
 });
 

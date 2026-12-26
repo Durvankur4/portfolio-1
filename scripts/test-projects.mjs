@@ -4,11 +4,15 @@ import { cp, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { parseEvent, record, today } from '../netlify/lib/metrics.mjs';
+import { dashboard } from '../netlify/lib/stats-page.mjs';
 
 const projectRoot = dirname(dirname(fileURLToPath(import.meta.url)));
 const fixture = await mkdtemp(join(tmpdir(), 'portfolio-projects-'));
 const projects = join(fixture, 'content/projects');
 const writeProject = (name, value) => writeFile(join(projects, name + '.json'), JSON.stringify(value));
+const writeOrder = list => writeFile(join(fixture, 'content/project-order.json'), JSON.stringify(list));
+const readCatalog = async () => JSON.parse(await readFile(join(fixture, 'netlify/generated/projects.json'), 'utf8'));
 const build = () => execFileSync(process.execPath, [join(projectRoot, 'scripts/build-content-index.mjs')], {
   cwd: fixture, encoding: 'utf8', stdio: 'pipe'
 });
@@ -21,8 +25,8 @@ try {
   }
   build();
   const home = await page();
-  const slugs = ['verity', 'monitoring', 'retrieval', 'verapatch'];
-  assert.deepEqual([...home.matchAll(/<article class="project" id="(.*?)"/g)].map(match => match[1]), slugs);
+  const slugs = [...home.matchAll(/<article class="project" id="(.*?)"/g)].map(match => match[1]);
+  assert.deepEqual(new Set(slugs), new Set(Object.keys(await readCatalog()).filter(id => !id.startsWith('link:'))));
   assert.ok(home.indexOf('id="about"') < home.indexOf('id="projects"'));
   assert.match(home, /id="projects"/);
   assert.doesNotMatch(home, /case study|Open demo|View results|[·•–—]/i);
@@ -36,6 +40,7 @@ try {
     assert.ok(home.includes('href="/projects/' + slug + '/"'));
     const tile = tiles[index][1];
     assert.equal(tile.match(/<a /g)?.length, 1);
+    assert.doesNotMatch(tile, /data-event=/);
     assert.doesNotMatch(tile, /target=|new tab/i);
     assert.doesNotMatch(html, /<aside class="intro"/);
     const overview = tile.slice(tile.indexOf('<h3'), tile.indexOf('<ul')).trim();
@@ -45,7 +50,10 @@ try {
     assert.ok(html.includes(overview.replace('<h3', '<h1').replace('</h3>', '</h1>')), 'Matching preview for ' + slug);
     assert.equal(html.match(/<h1 /g)?.length, 1);
     const main = html.split('<main id="main">')[1].split('</main>')[0];
-    assert.equal(main.match(/<a /g)?.length, 2);
+    const linkCount = main.match(/<a /g).length - 1;
+    assert.ok(linkCount === 0 || linkCount === 1);
+    assert.equal((html.match(/data-event="project-link"/g) || []).length, linkCount);
+    if (linkCount) assert.ok(html.includes('data-event="project-link" data-project="' + slug + '"'));
     assert.match(main, /<a class="back-home" href="\/"[^>]*>\s*<svg/);
     assert.doesNotMatch(main, /class="kind"/);
     assert.deepEqual([...main.matchAll(/<h2>(.*?)<\/h2>/g)].map(match => match[1]),
@@ -54,14 +62,15 @@ try {
     assert.doesNotMatch(html, /{{|github\.com\/Durvankur4\/Verapatch|[\u2013\u2014]/i);
   }
   assert.doesNotMatch(home, /{{|AI Native|Substacks|B\.S\. Computer|Portfolio visits|github\.com\/Durvankur4\/Verapatch/i);
-  assert.match(home, /<strong>29\.3% fewer probe calls<\/strong>/);
-  assert.match(await page('projects/retrieval'), /href="https:\/\/arxiv.org\/abs\/2611.37273"/);
+  if (slugs.includes('monitoring')) assert.match(home, /<strong>29\.3% fewer probe calls<\/strong>/);
+  if (slugs.includes('retrieval')) assert.match(await page('projects/retrieval'), /href="https:\/\/arxiv.org\/abs\/2611.37273"/);
   assert.match(home, /href="mailto:durvankurchavan9@gmail.com/);
   assert.match(home, /View résumé/);
-  assert.match(await page('projects/verity'), /Try Verity/);
-  assert.match(await page('projects/monitoring'), /View the results/);
+  if (slugs.includes('verity')) assert.match(await page('projects/verity'), /Try Verity/);
+  if (slugs.includes('monitoring')) assert.match(await page('projects/monitoring'), /View the results/);
 
   for (const html of [home, ...await Promise.all(slugs.map(slug => page('projects/' + slug)))]) {
+    assert.match(html, /rel="icon" href="\/assets\/favicon\.png" type="image\/png"/);
     assert.doesNotMatch(html, /scroll-setting|data-scroll-mode|portfolio-scroll/);
     const newTabs = html.match(/<a [^>]*target="_blank"[^>]*>/g) || [];
     assert.equal(newTabs.length, html === home ? 1 : 0);
@@ -73,7 +82,20 @@ try {
   const profilePath = join(fixture, 'content/profile.json');
   const bio = JSON.parse(await readFile(profilePath, 'utf8'));
   await writeFile(profilePath, JSON.stringify({ ...bio, lead: 'Text <only>', showActivity: false }));
+  const draft = JSON.parse(await readFile(join(projects, 'example.json'), 'utf8'));
+  await writeProject('new-case', { ...draft, title: 'New case', published: true });
   build();
+  assert.match(await page('projects/new-case'), /data-event="project-link" data-project="new-case"/);
+  const catalog = await readCatalog();
+  assert.equal(catalog['new-case'], 'New case');
+  assert(!Object.hasOwn(catalog, 'example'));
+  const days = {};
+  record(days, parseEvent({ event: 'view', project: 'new-case', gap: 30, source: 'Direct' }, catalog), today());
+  record(days, parseEvent({ event: 'project-link', project: 'new-case' }, catalog), today());
+  await writeOrder(['new-case.json']);
+  build();
+  assert.equal((await page()).match(/<article class="project" id="(.*?)"/)[1], 'new-case');
+  assert.match(dashboard(days, await readCatalog()), /New case<\/th>\s*<td>1<\/td><td>1<\/td>/);
   assert.match(await page(), /Text &lt;only&gt;/);
   assert.doesNotMatch(await page(), /class="activity"/);
   await rm(projects, { recursive: true });
@@ -81,8 +103,9 @@ try {
 
   build();
   assert.match(await page(), /Email me for work samples/);
-  await writeProject('first', { order: 3, title: 'First project', tags: ['AI'] });
-  await writeProject('second', { order: 1, title: 'Second project', link: 'https://github.com/user/repo' });
+  await writeOrder(['second.json', 'first.json']);
+  await writeProject('first', { title: 'First project', tags: ['AI'] });
+  await writeProject('second', { title: 'Second project', link: 'https://github.com/user/repo' });
   await writeProject('example', { published: false, title: 'Hidden project' });
   build();
   let html = await page();
@@ -91,9 +114,12 @@ try {
   await assert.rejects(page('projects/verity'), { code: 'ENOENT' });
 
   await writeProject('new-project', {
-    order: 2, title: 'A <new> project', description: 'Build & learn',
+    title: 'A <new> project', description: 'Build & learn',
     link: 'https://example.com/?a=1&b=2', linkLabel: 'Live <demo>'
   });
+  build();
+  assert.match(await page(), /Second project.*First project.*A &lt;new&gt; project/s);
+  await writeOrder(['second.json', 'new-project.json', 'first.json']);
   build();
   html = await page();
   assert.match(html, /Second project.*A &lt;new&gt; project.*First project/s);
@@ -112,7 +138,11 @@ try {
   assert.match(html, /Updated description/);
   assert.doesNotMatch(html, /Second project/);
   assert.match(html, /href="\/assets\/projects\/sample.pdf" download/);
+  assert.match(html, /download data-event="project-link" data-project="link:first"/);
   assert.equal(await readFile(join(fixture, 'dist/assets/projects/sample.pdf'), 'utf8'), 'file');
+  await writeOrder(['first.json', 'first.json']);
+  failure('project-order.json');
+  await writeOrder([]);
 
   await writeProject('bad', { title: 'Unsafe', link: 'javascript:alert(1)' });
   failure('link must use http');

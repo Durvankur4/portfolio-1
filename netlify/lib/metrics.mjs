@@ -2,28 +2,42 @@
 export const today = (now = Date.now()) => Math.floor((now + 330 * 60000) / 86400000);
 export const sources = ['LinkedIn', 'GitHub', 'Google', 'Bing', 'DuckDuckGo', 'YouTube', 'Substack',
   'X', 'Email', 'Reddit', 'ChatGPT', 'Perplexity', 'Other', 'Direct'];
-const actions = ['resume', 'email', 'copy', 'demo'];
+const actions = ['resume', 'email', 'copy'];
 const key = 'analytics/rolling-v1';
 
 export function parseEvent(body, catalog) {
   if (!body || typeof body !== 'object') return null;
   const { event, project, gap, source } = body;
   if (actions.includes(event)) return { event };
-  if (event !== 'view' || (project !== null && (typeof project !== 'string' || !Object.hasOwn(catalog, project)))) return null;
+  // Older tabs sent a single unnamed demo event, exclusively for Verity.
+  if (event === 'demo' && project === undefined && Object.hasOwn(catalog, 'verity')) {
+    return { event: 'project-link', project: 'verity' };
+  }
+  const known = typeof project === 'string' && Object.hasOwn(catalog, project);
+  if (event === 'project-link') return known ? { event, project } : null;
+  if (event !== 'view' || (project !== null && (!known || project.startsWith('link:')))) return null;
   if (!Number.isInteger(gap) || gap < 0 || gap > 30 || !sources.includes(source)) return null;
   return { event, project, gap, source };
+}
+
+function addCount(counts, id, count = 1) {
+  counts[id] = (Object.hasOwn(counts, id) ? counts[id] : 0) + count;
 }
 
 export function record(days, hit, date) {
   for (const day of Object.keys(days)) {
     if (+day <= date - 30) delete days[day];
   }
-  const row = days[date] ??= { home: 0, projects: {}, arrivals: {}, resume: 0, email: 0, copy: 0, demo: 0 };
+  const row = days[date] ??= { home: 0, projects: {}, arrivals: {}, resume: 0, email: 0, copy: 0 };
+  if (hit.event === 'project-link') {
+    addCount(row.clicks ??= {}, hit.project);
+    return;
+  }
   if (hit.event !== 'view') {
     row[hit.event]++;
     return;
   }
-  if (hit.project) row.projects[hit.project] = (row.projects[hit.project] || 0) + 1;
+  if (hit.project) addCount(row.projects, hit.project);
   else row.home++;
   if (hit.gap > 0) {
     const counts = row.arrivals[hit.gap] ??= {};
@@ -32,16 +46,20 @@ export function record(days, hit, date) {
 }
 
 export function summarize(days, date, length, catalog) {
-  const totals = { visitors: 0, home: 0, views: 0, resume: 0, email: 0, copy: 0, demo: 0,
-    projects: Object.fromEntries(Object.keys(catalog).map(slug => [slug, 0])), sources: {}, series: [] };
+  const empty = Object.fromEntries(Object.keys(catalog).map(slug => [slug, 0]));
+  const totals = { visitors: 0, home: 0, views: 0, resume: 0, email: 0, copy: 0,
+    projects: { ...empty }, clicks: { ...empty }, sources: {}, series: [] };
   for (let i = 0; i < length; i++) {
     const day = date - length + 1 + i;
     const row = days[day];
     let views = row?.home || 0;
     if (row) {
-      for (const name of ['home', ...actions]) totals[name] += row[name];
+      for (const name of ['home', ...actions]) totals[name] += row[name] || 0;
+      // Read existing daily aggregates in place. Never rewrite or double count them.
+      if (row.demo) addCount(totals.clicks, 'verity', row.demo);
+      for (const [slug, count] of Object.entries(row.clicks || {})) addCount(totals.clicks, slug, count);
       for (const [slug, count] of Object.entries(row.projects)) {
-        totals.projects[slug] = (totals.projects[slug] || 0) + count;
+        addCount(totals.projects, slug, count);
         totals.views += count;
         views += count;
       }

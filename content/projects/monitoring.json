@@ -1,5 +1,4 @@
 {
-  "order": 2,
   "slug": "monitoring",
   "title": "LLM monitoring",
   "description": "Across 20 simulations, my monitor caught 96.8% of events with 29.3% fewer probe calls than the baseline.",

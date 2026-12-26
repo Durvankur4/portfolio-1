@@ -1,5 +1,4 @@
 {
-  "order": 3,
   "slug": "retrieval",
   "title": "LLM retrieval",
   "description": "We hid a key in a prompt. Mistral found it in all 72 trials inside its attention window and in none of the 62 trials outside it.",

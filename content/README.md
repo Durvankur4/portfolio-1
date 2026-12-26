@@ -16,9 +16,31 @@ Each file in `content/projects/` controls one project and its full article. For 
 2. Set `category` to a short label such as “Application”. List technologies in `tags`. Only the homepage shows these fields.
 3. Edit the four lists in `caseStudy`. Each quoted line becomes one paragraph. Use double quotes, commas between entries and no comma after the last entry.
 4. Set `link` and `linkLabel` for the main resource. The optional `source` is for your records.
-5. Set `order` to change the sequence. Lower numbers come first. Set `published` to false to hide the project.
+5. Set `published` to false to hide a project from the website. The GitHub repository is public, so keep private drafts outside the repository.
 
-To add work, copy `content/projects/example.json`, rename the copy and give it a unique lowercase `slug` such as `search-assistant`. Replace the example text and links. Set `published` to true when ready. The article opens at `/projects/search-assistant/`.
+## Add a project
+
+Copy `content/projects/example.json` to `content/projects/search-assistant.json`. Pick your own filename using lowercase letters, numbers and hyphens. Edit the copy, including its main link. Set `"published": true` and preview it. The filename creates the page at `/projects/search-assistant/` and gives it a separate row in stats. The site counts views and clicks on the main link automatically.
+
+Keep the filename and any explicit `slug` when editing an existing project. Use a fresh filename and slug for a different project so its counts start at zero.
+
+## Change the order
+
+Move filenames in `content/project-order.json`. The first entry appears first. For example, to put the new project at the top, use this list.
+
+```json
+[
+  "search-assistant.json",
+  "verity.json",
+  "monitoring.json",
+  "retrieval.json",
+  "verapatch.json"
+]
+```
+
+The site appends unlisted projects in filename order. Moving a project keeps its URL and stats. The private report sorts projects by views.
+
+## Optional figures
 
 The optional `evidence` field inserts a custom figure or demo from `cases/` after the Results paragraphs. Omit it for a text article. Special figures live separately so editing paragraphs cannot break the form or chart. The Verity sample values also appear in `script.js`.
 
