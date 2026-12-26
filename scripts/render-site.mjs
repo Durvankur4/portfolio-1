@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import sharp from 'sharp';
 import { githubUser } from './github-calendar.mjs';
 import { activityMarkup } from '../assets/activity.mjs';
+import { PROFILE_VISITS_START } from '../netlify/lib/profile-visits.mjs';
 
 const read = path => readFile(path, 'utf8');
 const entities = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
@@ -96,6 +97,7 @@ export async function renderSite(projects) {
     ...common, pageClass: path === '/' ? 'home' : 'detail',
     profile: path === '/' ? profile : '',
     articleSocials: path === '/' ? '' : common.socials,
+    profileVisits: path === '/' ? '<span class="profile-visits" aria-live="polite">Profile visits : <span data-profile-visits>' + PROFILE_VISITS_START + '</span></span>' : '',
     projectCurrent: path === '/' ? '' : ' aria-current="location"',
     title: escape(title), description: escape(description), path, main
   });

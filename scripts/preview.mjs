@@ -6,8 +6,10 @@ import activity from '../netlify/functions/github-activity.mjs';
 import { record, collect } from '../netlify/lib/metrics.mjs';
 import { dashboard } from '../netlify/lib/stats-page.mjs';
 import { privateHeaders } from '../netlify/functions/stats.mjs';
+import { PROFILE_VISITS_START, profileVisitResponse } from '../netlify/lib/profile-visits.mjs';
 
 const testDays = {};
+let profileVisits = PROFILE_VISITS_START;
 const catalog = async () => JSON.parse(await readFile('netlify/generated/projects.json', 'utf8'));
 const root = resolve('dist');
 const types = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript',
@@ -20,8 +22,14 @@ createServer(async (req, res) => {
     const url = new URL(req.url, origin);
     // Loopback serves in-memory preview activity only. No production read access.
     if (url.pathname === '/stats') {
-      const html = dashboard(testDays, await catalog(), true);
+      const html = dashboard(testDays, await catalog(), true, profileVisits);
       return res.writeHead(200, privateHeaders).end(html);
+    }
+    if (url.pathname === '/.netlify/functions/profile-visits') {
+      const input = new Request(url, { method: req.method, headers: req.headers });
+      const reply = await profileVisitResponse(input, [origin], () => profileVisits, () => ++profileVisits);
+      res.writeHead(reply.status, Object.fromEntries(reply.headers));
+      return res.end(await reply.text());
     }
     if (url.pathname === '/.netlify/functions/visit-counter') {
       if (req.method !== 'POST') return res.writeHead(405).end();

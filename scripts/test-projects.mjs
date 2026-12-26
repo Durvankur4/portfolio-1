@@ -76,7 +76,14 @@ try {
     assert.equal(newTabs.length, html === home ? 1 : 0);
     if (html === home) assert.match(newTabs[0], /data-event="resume" target="_blank" rel="noopener"/);
     const controls = html.split('<div class="colophon">')[1].split('</div>')[0].trim();
-    assert.match(controls, /^<button class="theme"[^>]*>Light mode<\/button>$/);
+    assert.match(controls, /^<button class="theme"[^>]*>Light mode<\/button>/);
+    if (html === home) {
+      assert.match(controls, /Profile visits : <span data-profile-visits>407<\/span>/);
+      assert.equal((html.match(/data-profile-visits/g) || []).length, 1);
+    } else {
+      assert.match(controls, /^<button class="theme"[^>]*>Light mode<\/button>$/);
+      assert.doesNotMatch(html, /data-profile-visits/);
+    }
   }
 
   const profilePath = join(fixture, 'content/profile.json');

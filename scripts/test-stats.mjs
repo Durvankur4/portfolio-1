@@ -1,9 +1,11 @@
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
+import { runInNewContext } from 'node:vm';
 import { readFile } from 'node:fs/promises';
 import { collect, parseEvent, record, saveHit, summarize, today } from '../netlify/lib/metrics.mjs';
 import { showStats } from '../netlify/functions/stats.mjs';
 import { dashboard } from '../netlify/lib/stats-page.mjs';
+import { PROFILE_VISITS_START, readProfileVisits, incrementProfileVisits, profileVisitResponse } from '../netlify/lib/profile-visits.mjs';
 
 const catalog = { verity: 'Verity', monitoring: 'LLM monitoring', retrieval: 'LLM retrieval', verapatch: 'VeraPatch' };
 const click = project => ({ event: 'project-link', project });
@@ -90,12 +92,12 @@ assert.equal(locked.status, 404);
 const form = await showStats(new Request(stats), password, read);
 assert.equal(form.status, 200);
 const publicForm = await form.text();
-assert.doesNotMatch(publicForm, /Unique visitors|LinkedIn|Link clicks/);
+assert.doesNotMatch(publicForm, /Unique visitors|LinkedIn|Link clicks|Profile visits/);
 assert.match(publicForm, /rel="icon" href="\/assets\/favicon.png"/);
 assert.match(form.headers.get('Content-Security-Policy'), /img-src 'self'/);
 assert.equal((await showStats(submit('wrong'), password, read)).status, 401);
 assert.equal((await showStats(submit(password, 'https://example.com'), password, read)).status, 403);
-const report = await showStats(submit(password), password, async () => days);
+const report = await showStats(submit(password), password, async () => days, async () => 412);
 assert.equal(report.status, 200);
 assert.equal(report.headers.get('Cache-Control'), 'private, no-store');
 const body = await report.text();
@@ -106,6 +108,85 @@ assert.match(sample, /Verity<\/th>\s*<td>2<\/td><td>3<\/td>/);
 assert.match(sample, /LLM monitoring<\/th>\s*<td>0<\/td><td>2<\/td>/);
 assert.match(body, /Project link clicks <b>7<\/b>/);
 assert.doesNotMatch(body, /Verity demo clicks/);
+assert.equal(body.match(/<dt>Profile visits \(all time\)<\/dt><dd>412<\/dd>/g)?.length, 3);
+
+// The public total survives rolling analytics changes, counts repeat loads,
+// and exposes only a number. Conditional writes must not lose concurrent visits.
+let stored = null;
+let revision = 0;
+const visitStore = {
+  async get() { return stored; },
+  async getWithMetadata() { return stored === null ? null : { data: stored, etag: String(revision) }; },
+  async set(key, body, options) {
+    assert.equal(key, 'profile-visits/lifetime-v1');
+    if (options.onlyIfNew ? stored !== null : options.onlyIfMatch !== String(revision)) return { modified: false };
+    stored = JSON.parse(body);
+    revision++;
+    return { modified: true };
+  }
+};
+const profileRequest = (method = 'GET', site = origin) => new Request(origin + '/.netlify/functions/profile-visits', {
+  method, headers: method === 'GET' ? {} : { Origin: site }
+});
+const handleProfile = req => profileVisitResponse(req, [origin],
+  () => readProfileVisits(visitStore), () => incrementProfileVisits(visitStore));
+let response = await handleProfile(profileRequest());
+assert.equal(PROFILE_VISITS_START, 407);
+assert.deepEqual(await response.json(), {count: 407});
+assert.equal(response.headers.get('Cache-Control'), 'no-store');
+assert.equal(stored, null);
+assert.equal((await handleProfile(profileRequest('POST', 'https://other.example'))).status, 403);
+assert.equal((await handleProfile(profileRequest('DELETE'))).status, 405);
+assert.equal(stored, null);
+assert.deepEqual(await (await handleProfile(profileRequest('POST'))).json(), {count: 408});
+assert.deepEqual(await (await handleProfile(profileRequest('POST'))).json(), {count: 409});
+const concurrent = await Promise.all(Array.from({length: 5}, () => handleProfile(profileRequest('POST'))));
+assert(concurrent.every(r => r.status === 200));
+const counts = await Promise.all(concurrent.map(async r => (await r.json()).count));
+assert.deepEqual(counts.sort((a,b) => a-b), [410, 411, 412, 413, 414]);
+assert.deepEqual(await (await handleProfile(profileRequest())).json(), {count:414});
+assert.equal(typeof stored, 'number');
+assert.equal(revision, 7);
+stored = 'broken';
+assert.equal((await handleProfile(profileRequest())).status, 503);
+assert.equal((await handleProfile(profileRequest('POST'))).status, 503);
+assert.equal(stored, 'broken');
+// Exercise the actual client counter without opening or controlling a browser.
+const publicScript = await readFile('dist/script.js', 'utf8');
+const clientCode = publicScript.slice(publicScript.indexOf('const profileVisits ='), publicScript.indexOf('function count(event'));
+async function clientCounter({ measure, home = true, fail = false, prerendering = false }) {
+  const node = { textContent: '407' };
+  const requests = [];
+  let activate;
+  runInNewContext(clientCode, {
+    measure, document: {
+      querySelector: () => home ? node : null,
+      prerendering, addEventListener: (_, callback) => { activate = callback; }
+    }, location: { hostname: 'durvv.com' },
+    fetch: async (url, options) => {
+      requests.push({ url, ...options });
+      return { ok: !fail, json: async () => ({count: 408}) };
+    }
+  });
+  if (prerendering) {
+    assert.equal(requests.length, 0);
+    activate();
+  }
+  await new Promise(resolve => setImmediate(resolve));
+  return { node, requests };
+}
+const repeatLoad = await clientCounter({measure: true});
+assert.equal(repeatLoad.requests.length, 1);
+assert.equal(repeatLoad.requests[0].method, 'POST');
+assert.equal(repeatLoad.requests[0].credentials, 'omit');
+assert.equal(repeatLoad.requests[0].body, undefined);
+assert.equal(repeatLoad.node.textContent, '408');
+assert.equal((await clientCounter({measure: true})).requests[0].method, 'POST');
+assert.equal((await clientCounter({measure: false})).requests[0].method, 'GET');
+assert.equal((await clientCounter({measure: true, home: false})).requests.length, 0);
+assert.equal((await clientCounter({measure: true, prerendering: true})).requests.length, 1);
+assert.equal((await clientCounter({measure: true, fail: true})).node.textContent, 'unavailable');
+
 for (const file of ['dist/index.html', 'dist/script.js']) {
   assert.doesNotMatch(await readFile(file, 'utf8'), /PORTFOLIO_STATS_PASSWORD|Portfolio stats|href="\/stats/);
 }

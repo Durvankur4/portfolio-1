@@ -27,7 +27,7 @@ exports.onSuccess = async ({ utils }) => {
       status = response.status;
       const html = await response.text();
       if (status === 200 && response.headers.get('cache-control')?.includes('no-store') &&
-          html.includes('Unique visitors') && [1, 7, 30].every(n => html.includes('id="p' + n + '"'))) {
+          html.includes('Unique visitors') && html.includes('Profile visits (all time)') && [1, 7, 30].every(n => html.includes('id="p' + n + '"'))) {
         return finish('Stats passed. Production login, private storage and all three reports responded.');
       }
       if (status === 401 || status === 403) break;

@@ -223,7 +223,8 @@ nav a, .name, .colophon button, .back-home, .copy, .address a, .study-intro a, .
 .contact { padding-bottom: 2rem; }
 .study-body figure { margin-top: 1.3rem; }
 .contact-email { margin-top: .5rem; color: var(--accent); font-weight: 600; overflow-wrap: anywhere; max-width: 100%; }
-.colophon { padding-block: 1rem 1.5rem; }
+.colophon { padding-block: 1rem 1.5rem; justify-content: space-between; gap: .75rem; }
+.profile-visits { margin-left: auto; text-align: right; font-variant-numeric: tabular-nums; }
 .colophon, .colophon button { color: var(--quiet); }
 .probes { margin-top: 1.1rem; max-width: 32rem; }
 .measurement {

@@ -43,6 +43,12 @@ function layoutIssues() {
     if (Math.abs(box(node).left - x) > 1) issues.push('alignment ' + label(node));
   }
   if (document.querySelector('.home')) {
+    const visits = box(document.querySelector('.profile-visits'));
+    const footerRow = box(document.querySelector('.colophon'));
+    const toggle = box(document.querySelector('.theme'));
+    if (Math.abs(visits.right - footerRow.right) > 1 || visits.left < toggle.right || Math.abs((visits.top + visits.bottom) - (toggle.top + toggle.bottom)) > 2) {
+      issues.push('profile visits footer alignment');
+    }
     for (const part of all('#projects, #contact')) {
       if (getComputedStyle(part).borderTopWidth !== '2px') issues.push('section divider');
     }

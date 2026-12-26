@@ -3,6 +3,7 @@ import { getStore } from '@netlify/blobs';
 import catalog from '../generated/projects.json' with { type: 'json' };
 import { readDays } from '../lib/metrics.mjs';
 import { dashboard, login } from '../lib/stats-page.mjs';
+import { PROFILE_VISITS_START, readProfileVisits } from '../lib/profile-visits.mjs';
 
 export const config = { path: '/stats' };
 
@@ -16,7 +17,7 @@ export const privateHeaders = {
   'Content-Security-Policy': "default-src 'none'; style-src 'unsafe-inline'; font-src 'self'; img-src 'self'; frame-ancestors 'none'; form-action 'self'; base-uri 'none'"
 };
 
-export async function showStats(request, secret, read) {
+export async function showStats(request, secret, read, readCounter = async () => PROFILE_VISITS_START) {
   const reply = (body, status = 200) => new Response(body, { status, headers: privateHeaders });
   if (!secret || secret.length < 16 || secret.length > 256) return reply('Not found', 404);
   if (request.method === 'GET') return reply(login());
@@ -29,11 +30,13 @@ export async function showStats(request, secret, read) {
   const expected = Buffer.from(secret);
   if (supplied.length !== expected.length || !timingSafeEqual(supplied, expected)) return reply(login(true), 401);
   try {
-    return reply(dashboard(await read(), catalog));
+    const [days, profileVisits] = await Promise.all([read(), readCounter()]);
+    return reply(dashboard(days, catalog, false, profileVisits));
   } catch {
     return reply('Stats are temporarily unavailable. Please try again.', 503);
   }
 }
 
 export default request => showStats(request, process.env.PORTFOLIO_STATS_PASSWORD, () =>
-  readDays(getStore({ name: 'portfolio-metrics', consistency: 'strong' })));
+  readDays(getStore({ name: 'portfolio-metrics', consistency: 'strong' })), () =>
+  readProfileVisits(getStore({ name: 'portfolio-metrics', consistency: 'strong' })));

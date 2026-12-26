@@ -115,6 +115,29 @@ function analyticsEnabled() {
 }
 
 const measure = analyticsEnabled();
+const profileVisits = document.querySelector('[data-profile-visits]');
+function updateProfileVisits() {
+  if (!profileVisits) return;
+  // A homepage load counts once, even for repeat visitors. No user data is sent.
+  fetch('/.netlify/functions/profile-visits', {
+    method: measure ? 'POST' : 'GET', credentials: 'omit', mode: 'same-origin',
+    referrerPolicy: 'origin', cache: 'no-store', keepalive: true
+  }).then(response => {
+    if (!response.ok) throw new Error('Counter unavailable');
+    return response.json();
+  }).then(({ count }) => {
+    if (!Number.isSafeInteger(count) || count < Number(profileVisits.textContent)) throw new Error('Invalid count');
+    profileVisits.textContent = count.toLocaleString('en-IN');
+  }).catch(() => {
+    // Keep the owner's starting value in a static local preview; never imply
+    // that a failed production request returned the current total.
+    if (location.hostname === '127.0.0.1') return;
+    profileVisits.textContent = 'unavailable';
+  });
+}
+if (document.prerendering) document.addEventListener('prerenderingchange', updateProfileVisits, { once: true });
+else updateProfileVisits();
+
 function count(event, fields = {}) {
   if (!measure) return;
   fetch('/.netlify/functions/visit-counter', {
