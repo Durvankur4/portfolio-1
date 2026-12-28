@@ -1,6 +1,6 @@
 [
-  "verity.json",
-  "monitoring.json",
   "retrieval.json",
+  "monitoring.json",
+  "verity.json",
   "verapatch.json"
 ]
