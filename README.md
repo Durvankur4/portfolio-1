@@ -1,6 +1,8 @@
 # Durvankur's portfolio
 
-See [the design notes](DESIGN.md) for layout and typography decisions.
+Personal site for Durvankur Chavan: [durvv.com](https://durvv.com).
+
+The site is a static portfolio with project pages, a GitHub activity calendar, and a private stats dashboard. See [the design notes](DESIGN.md) for layout and typography decisions.
 
 ## Local preview
 
